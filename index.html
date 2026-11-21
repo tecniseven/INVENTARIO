@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TECNISEVEN // CYBER-INVENTARIO EN TIENDA (USD)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Orbitron, Rajdhani & Share Tech Mono / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cyber: ['Orbitron', 'sans-serif'],
+            hud: ['Rajdhani', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#05050A',
+              panel: '#0A0D18',
+              panelLight: '#101526',
+              cyan: '#00F0FF',
+              yellow: '#FCEE09',
+              magenta: '#FF003C',
+              green: '#00FF9F',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --cyber-cyan: #00F0FF;
+      --cyber-yellow: #FCEE09;
+      --cyber-magenta: #FF003C;
+      --cyber-green: #00FF9F;
+      --cyber-bg: #05050A;
+    }
+
+    body {
+      background-color: var(--cyber-bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(255, 0, 60, 0.06) 0%, transparent 40%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #E2E8F0;
+    }
+
+    /* Líneas de escaneo sutiles estilo monitor CRT / Cyberdeck */
+    .scanlines::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14),
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Cortes biselados estilo Cyberpunk 2077 */
+    .cyber-clip {
+      clip-path: polygon(
+        0 0,
+        calc(100% - 16px) 0,
+        100% 16px,
+        100% 100%,
+        16px 100%,
+        0 calc(100% - 16px)
+      );
+    }
+
+    .cyber-clip-sm {
+      clip-path: polygon(
+        0 0,
+        calc(100% - 10px) 0,
+        100% 10px,
+        100% 100%,
+        10px 100%,
+        0 calc(100% - 10px)
+      );
+    }
+
+    .cyber-btn {
+      clip-path: polygon(
+        0 0,
+        calc(100% - 9px) 0,
+        100% 9px,
+        100% 100%,
+        9px 100%,
+        0 calc(100% - 9px)
+      );
+      transition: all 0.18s ease;
+    }
+
+    .cyber-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Resplandores neón controlados para alta legibilidad */
+    .glow-cyan {
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+    }
+    .glow-yellow {
+      text-shadow: 0 0 14px rgba(252, 238, 9, 0.5);
+    }
+    .glow-green {
+      text-shadow: 0 0 12px rgba(0, 255, 159, 0.45);
+    }
+    .box-glow-cyan {
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.12), inset 0 0 15px rgba(0, 240, 255, 0.04);
+    }
+    .box-glow-yellow {
+      box-shadow: 0 0 22px rgba(252, 238, 9, 0.14), inset 0 0 15px rgba(252, 238, 9, 0.04);
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Scrollbar neón */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #05050A; }
+    ::-webkit-scrollbar-thumb { background: #1E293B; border: 1px solid rgba(0, 240, 255, 0.3); }
+    ::-webkit-scrollbar-thumb:hover { background: #00F0FF; }
+
+    /* Quitar flechas por defecto de inputs numéricos */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="scanlines min-h-screen flex flex-col font-hud selection:bg-cyber-yellow selection:text-black">
+
+  <!-- BARRA SUPERIOR CYBER-HUD -->
+  <header class="sticky top-0 z-30 bg-[#05050A]/90 backdrop-blur-md border-b border-cyber-cyan/30">
+    <!-- Línea superior amarilla decorativa -->
+    <div class="h-1 w-full bg-gradient-to-r from-cyber-yellow via-cyber-cyan to-cyber-magenta"></div>
+
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <!-- Identidad TECNISEVEN -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 cyber-clip-sm bg-cyber-yellow text-black flex items-center justify-center font-cyber font-black text-xl shadow-[0_0_15px_rgba(252,238,9,0.5)]">
+          T7
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="font-cyber font-extrabold text-lg sm:text-xl tracking-wider text-white">
+              TECNI<span class="text-cyber-cyan glow-cyan">SEVEN</span>
+            </h1>
+            <span class="font-mono text-[10px] font-bold px-2 py-0.5 bg-cyber-green/10 text-cyber-green border border-cyber-green/40 tracking-widest">
+              [ONLINE]
+            </span>
+          </div>
+          <p class="font-mono text-[11px] text-cyber-cyan/70 tracking-wider">
+            SYS.INV // CONTROL_MERCANCIA_TIENDA [USD]
+          </p>
+        </div>
+      </div>
+
+      <!-- Acciones Rápidas Superiores -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button onclick="openPasteModal()"
+          class="cyber-btn inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono font-semibold uppercase tracking-wider bg-cyber-panelLight hover:bg-cyber-cyan/20 text-cyber-cyan border border-cyber-cyan/50 hover:border-cyber-cyan">
+          <i class="fa-solid fa-file-excel"></i>
+          <span>Pegar desde Excel</span>
+        </button>
+
+        <button onclick="exportCSV()"
+          class="cyber-btn inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono font-semibold uppercase tracking-wider bg-cyber-panelLight hover:bg-cyber-green/20 text-cyber-green border border-cyber-green/50 hover:border-cyber-green">
+          <i class="fa-solid fa-download"></i>
+          <span>Exportar CSV</span>
+        </button>
+
+        <button onclick="confirmClearAll()"
+          class="cyber-btn inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono font-semibold uppercase tracking-wider bg-cyber-magenta/10 hover:bg-cyber-magenta hover:text-white text-cyber-magenta border border-cyber-magenta/50">
+          <i class="fa-solid fa-trash-can"></i>
+          <span>Vaciar lista</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 relative z-10">
+
+    <!-- PANEL PRINCIPAL DE CAPITAL EN TIENDA (HUD METRICS) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Tarjeta Principal: Valor Total en Mercancía ($ USD) -->
+      <div class="lg:col-span-6 cyber-clip bg-cyber-panel border border-cyber-yellow/50 p-5 sm:p-6 box-glow-yellow relative overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono text-xs uppercase tracking-widest text-cyber-yellow flex items-center gap-2">
+            <span class="w-2 h-2 bg-cyber-yellow animate-ping"></span>
+            VAL_MERCANCIA_TIENDA // USD
+          </span>
+          <span class="font-mono text-[11px] text-slate-400">SUM(CANT × COSTO)</span>
+        </div>
+        <div class="flex items-baseline gap-3 mt-1">
+          <span id="kpiTotalValue" class="font-cyber font-black text-3xl sm:text-5xl text-cyber-yellow glow-yellow tabular-nums tracking-tight">
+            $0.00
+          </span>
+          <span class="font-mono text-xs text-cyber-yellow/80 uppercase">USD NETO</span>
+        </div>
+        <div class="mt-4 pt-3 border-t border-cyber-yellow/20 flex items-center justify-between font-mono text-xs text-slate-400">
+          <span>ESTADO DE VALORACIÓN: <strong class="text-cyber-green">ACTIVO EN TIENDA</strong></span>
+          <span>SYNC: LOCAL_DB</span>
+        </div>
+      </div>
+
+      <!-- Tarjeta 2: Total de Unidades Físicas -->
+      <div class="lg:col-span-3 cyber-clip bg-cyber-panel border border-cyber-cyan/40 p-5 sm:p-6 box-glow-cyan flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs uppercase tracking-widest text-cyber-cyan">UNIDADES_FISICAS</span>
+            <i class="fa-solid fa-microchip text-cyber-cyan/70"></i>
+          </div>
+          <div id="kpiTotalUnits" class="font-cyber font-extrabold text-3xl sm:text-4xl text-white glow-cyan tabular-nums mt-1">
+            0
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-cyber-cyan/20 font-mono text-xs text-cyber-cyan/80">
+          EQUIPOS Y PIEZAS EN STOCK
+        </div>
+      </div>
+
+      <!-- Tarjeta 3: Productos Distintos (SKUs) -->
+      <div class="lg:col-span-3 cyber-clip bg-cyber-panel border border-cyber-cyan/40 p-5 sm:p-6 box-glow-cyan flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-xs uppercase tracking-widest text-cyber-cyan">MODELOS_REGISTRADOS</span>
+            <i class="fa-solid fa-layer-group text-cyber-cyan/70"></i>
+          </div>
+          <div id="kpiDistinctProducts" class="font-cyber font-extrabold text-3xl sm:text-4xl text-cyber-green glow-green tabular-nums mt-1">
+            0
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-cyber-cyan/20 font-mono text-xs text-slate-400">
+          LÍNEAS ACTIVAS EN CATÁLOGO
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA DE REGISTRO RÁPIDO EN TIENDA -->
+    <section class="cyber-clip-sm bg-cyber-panel border border-cyber-cyan/50 p-4 sm:p-5 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-cyber text-xs sm:text-sm font-bold uppercase tracking-widest text-cyber-cyan flex items-center gap-2">
+          <i class="fa-solid fa-terminal text-cyber-yellow"></i>
+          <span>INGRESO_RÁPIDO_DE_MERCANCÍA</span>
+        </h2>
+        <span class="font-mono text-[11px] text-slate-400 hidden sm:inline">PRESIONA ENTER PARA GUARDAR AL INSTANTE</span>
+      </div>
+
+      <form id="quickAddForm" onsubmit="handleQuickAdd(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <!-- Categoría -->
+        <div class="sm:col-span-3">
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-cyber-cyan/80 mb-1">Categoría</label>
+          <select id="inCategory" required
+            class="w-full px-3 py-2.5 text-sm font-medium bg-[#05050A] border border-cyber-cyan/40 focus:border-cyber-yellow focus:outline-none text-white">
+            <option value="Tarjeta Gráfica">Tarjeta Gráfica</option>
+            <option value="Procesador">Procesador</option>
+            <option value="Almacenamiento">Almacenamiento</option>
+            <option value="Memoria RAM">Memoria RAM</option>
+            <option value="Tarjeta Madre">Tarjeta Madre</option>
+            <option value="Fuente de Poder">Fuente de Poder</option>
+            <option value="Refrigeración">Refrigeración</option>
+            <option value="Monitor">Monitor</option>
+            <option value="Case / Gabinete">Case / Gabinete</option>
+            <option value="Periféricos">Periféricos</option>
+            <option value="UPS / Energía">UPS / Energía</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+
+        <!-- Producto / Modelo -->
+        <div class="sm:col-span-4">
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-cyber-cyan/80 mb-1">Producto / Modelo *</label>
+          <input type="text" id="inName" required placeholder="Ej. ASUS Dual RTX 5060 Ti 8GB"
+            class="w-full px-3 py-2.5 text-sm bg-[#05050A] border border-cyber-cyan/40 focus:border-cyber-yellow focus:outline-none text-white placeholder-slate-600" />
+        </div>
+
+        <!-- Cantidad -->
+        <div class="sm:col-span-1">
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-cyber-cyan/80 mb-1">Cant. *</label>
+          <input type="number" id="inQty" min="0" step="1" value="1" required
+            class="w-full px-3 py-2.5 text-sm font-mono font-bold text-center bg-[#05050A] border border-cyber-cyan/40 focus:border-cyber-yellow focus:outline-none text-white tabular-nums" />
+        </div>
+
+        <!-- Costo Unitario $ USD -->
+        <div class="sm:col-span-2">
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-cyber-cyan/80 mb-1">Costo Unit. ($ USD) *</label>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-cyber-yellow text-sm">$</span>
+            <input type="number" id="inCost" min="0" step="0.01" required placeholder="0.00"
+              class="w-full pl-7 pr-3 py-2.5 text-sm font-mono font-bold bg-[#05050A] border border-cyber-cyan/40 focus:border-cyber-yellow focus:outline-none text-cyber-yellow placeholder-slate-600 tabular-nums" />
+          </div>
+        </div>
+
+        <!-- Botón Agregar -->
+        <div class="sm:col-span-2">
+          <button type="submit"
+            class="cyber-btn w-full py-2.5 px-4 bg-cyber-yellow hover:bg-[#ffe600] text-black font-cyber font-bold text-xs uppercase tracking-wider shadow-[0_0_15px_rgba(252,238,9,0.4)] flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>AGREGAR A TIENDA</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- BUSCADOR, FILTROS Y TABLA DE INVENTARIO EN TIENDA -->
+    <section class="space-y-3">
+      <!-- Barra de búsqueda y filtro por categoría -->
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-cyber-panel p-3.5 border border-slate-800">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-cyber-cyan text-xs"></i>
+          <input type="text" id="searchInput" oninput="renderInventory()" placeholder="Buscar producto o modelo en tienda..."
+            class="w-full pl-9 pr-4 py-2 text-sm font-mono bg-[#05050A] border border-slate-700 focus:border-cyber-cyan focus:outline-none text-white placeholder-slate-500" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-xs text-slate-400 hidden md:inline">FILTRO_CAT:</span>
+          <select id="filterCategory" onchange="renderInventory()"
+            class="w-full sm:w-56 px-3 py-2 text-sm font-mono bg-[#05050A] border border-slate-700 focus:border-cyber-cyan focus:outline-none text-cyber-cyan">
+            <option value="">[ TODAS LAS CATEGORÍAS ]</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabla Principal -->
+      <div class="cyber-clip bg-cyber-panel border border-cyber-cyan/30 overflow-hidden shadow-2xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#080B14] border-b border-cyber-cyan/40 font-mono text-[11px] uppercase tracking-widest text-cyber-cyan">
+                <th class="py-3.5 px-4">Categoría</th>
+                <th class="py-3.5 px-4">Producto / Modelo</th>
+                <th class="py-3.5 px-4 text-center">Cantidad</th>
+                <th class="py-3.5 px-4 text-right">Costo Unitario ($ USD)</th>
+                <th class="py-3.5 px-4 text-right">Valor en Mercancía ($ USD)</th>
+                <th class="py-3.5 px-4 text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody" class="divide-y divide-slate-800/80 text-sm">
+              <!-- Filas generadas dinámicamente -->
+            </tbody>
+            <tfoot id="inventoryTableFoot" class="bg-[#080B14] border-t-2 border-cyber-yellow/50 font-mono">
+              <tr>
+                <td colspan="2" class="py-3.5 px-4 text-xs uppercase tracking-wider text-slate-300">
+                  TOTAL EN VISTA (<span id="footCount" class="text-cyber-cyan font-bold">0</span> productos)
+                </td>
+                <td class="py-3.5 px-4 text-center font-bold text-base text-white tabular-nums" id="footUnits">
+                  0
+                </td>
+                <td class="py-3.5 px-4 text-right text-xs text-slate-400">
+                  VALOR TOTAL:
+                </td>
+                <td class="py-3.5 px-4 text-right font-cyber font-bold text-base sm:text-lg text-cyber-yellow glow-yellow tabular-nums" id="footTotalValue">
+                  $0.00
+                </td>
+                <td class="py-3.5 px-4"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Estado Vacío -->
+        <div id="emptyState" class="hidden py-14 px-4 text-center">
+          <div class="w-14 h-14 cyber-clip-sm bg-cyber-cyan/10 border border-cyber-cyan/40 flex items-center justify-center mx-auto text-cyber-cyan mb-3">
+            <i class="fa-solid fa-box-open text-2xl"></i>
+          </div>
+          <h3 class="font-cyber text-sm font-bold uppercase tracking-wider text-white">INVENTARIO VACÍO // SIN REGISTROS</h3>
+          <p class="font-mono text-xs text-slate-400 mt-1">Usa la barra superior para agregar productos o importa tu tabla desde Excel.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST DE NOTIFICACIÓN CYBER-HUD -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="cyber-clip-sm bg-[#080B14] border border-cyber-cyan text-white px-4 py-3 shadow-[0_0_20px_rgba(0,240,255,0.3)] flex items-center gap-3 font-mono text-xs">
+      <i id="toastIcon" class="fa-solid fa-terminal text-cyber-cyan"></i>
+      <span id="toastMessage">OPERACIÓN COMPLETADA</span>
+    </div>
+  </div>
+
+  <!-- MODAL 1: PEGAR DESDE EXCEL / GOOGLE SHEETS CON VISTA PREVIA -->
+  <div id="pasteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="cyber-clip bg-cyber-panel border border-cyber-cyan/60 max-w-3xl w-full shadow-[0_0_35px_rgba(0,240,255,0.2)] overflow-hidden my-6">
+      <div class="px-6 py-4 bg-[#080B14] border-b border-cyber-cyan/30 flex items-center justify-between">
+        <div>
+          <h3 class="font-cyber text-sm sm:text-base font-bold text-cyber-cyan tracking-wider">IMPORTAR_DESDE_EXCEL // TABULADO</h3>
+          <p class="font-mono text-xs text-slate-400">Copia las filas de Excel o Google Sheets y pégalas abajo.</p>
+        </div>
+        <button onclick="closePasteModal()" class="text-slate-400 hover:text-cyber-magenta p-1 transition">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="p-3 bg-[#05050A] border border-cyber-yellow/30 font-mono text-xs text-slate-300 space-y-1">
+          <p class="text-cyber-yellow font-bold">FORMATOS SOPORTADOS (3 o 4 columnas):</p>
+          <p>• 4 columnas: <span class="text-cyber-cyan">Categoría | Producto / Modelo | Cantidad | Costo Unitario ($)</span></p>
+          <p>• 3 columnas: <span class="text-cyber-cyan">Producto / Modelo | Cantidad | Costo Unitario ($)</span></p>
+        </div>
+
+        <textarea id="pasteTextarea" rows="5" oninput="previewExcelPaste()" placeholder="Pega aquí tus filas de Excel... Ejemplo:
+Tarjeta Gráfica	MSI RTX 4070 Super 12GB	2	580
+Procesador	AMD Ryzen 5 7600X	4	195
+Kingston NV3 1TB NVMe	10	58"
+          class="w-full p-3 font-mono text-xs bg-[#05050A] border border-cyber-cyan/40 focus:border-cyber-yellow focus:outline-none text-white placeholder-slate-600"></textarea>
+
+        <!-- Vista previa instantánea -->
+        <div id="pastePreviewContainer" class="hidden space-y-2">
+          <div class="flex items-center justify-between font-mono text-xs">
+            <span class="text-cyber-green font-bold">VISTA PREVIA DETECTADA: <span id="pastePreviewCount">0</span> FILAS</span>
+            <span class="text-cyber-yellow font-bold">VALOR A SUMAR: <span id="pastePreviewTotal">$0.00</span></span>
+          </div>
+          <div class="max-h-44 overflow-y-auto border border-slate-800 bg-[#05050A]">
+            <table class="w-full text-left font-mono text-xs">
+              <thead class="bg-[#0A0D18] text-cyber-cyan border-b border-slate-800">
+                <tr>
+                  <th class="py-2 px-3">Categoría</th>
+                  <th class="py-2 px-3">Producto / Modelo</th>
+                  <th class="py-2 px-3 text-center">Cant.</th>
+                  <th class="py-2 px-3 text-right">Costo</th>
+                  <th class="py-2 px-3 text-right">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="pastePreviewBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closePasteModal()" class="px-4 py-2 font-mono text-xs text-slate-400 hover:text-white">
+            CANCELAR
+          </button>
+          <button type="button" onclick="confirmExcelPaste()"
+            class="cyber-btn px-5 py-2.5 bg-cyber-cyan hover:bg-[#33f3ff] text-black font-cyber font-bold text-xs uppercase tracking-wider">
+            <i class="fa-solid fa-file-import mr-1.5"></i> IMPORTAR A TIENDA
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EDITAR PRODUCTO RÁPIDO -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="cyber-clip bg-cyber-panel border border-cyber-yellow/60 max-w-md w-full shadow-[0_0_30px_rgba(252,238,9,0.2)] overflow-hidden">
+      <div class="px-6 py-4 bg-[#080B14] border-b border-cyber-yellow/30 flex items-center justify-between">
+        <h3 class="font-cyber text-sm font-bold text-cyber-yellow tracking-wider">EDITAR_REGISTRO_TIENDA</h3>
+        <button onclick="closeEditModal()" class="text-slate-400 hover:text-cyber-magenta p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveEditProduct(event)" class="p-6 space-y-4">
+        <input type="hidden" id="editId" />
+
+        <div>
+          <label class="block font-mono text-[11px] uppercase text-cyber-cyan mb-1">Categoría</label>
+          <select id="editCategory" required
+            class="w-full px-3 py-2 text-sm bg-[#05050A] border border-slate-700 focus:border-cyber-yellow focus:outline-none text-white">
+            <option value="Tarjeta Gráfica">Tarjeta Gráfica</option>
+            <option value="Procesador">Procesador</option>
+            <option value="Almacenamiento">Almacenamiento</option>
+            <option value="Memoria RAM">Memoria RAM</option>
+            <option value="Tarjeta Madre">Tarjeta Madre</option>
+            <option value="Fuente de Poder">Fuente de Poder</option>
+            <option value="Refrigeración">Refrigeración</option>
+            <option value="Monitor">Monitor</option>
+            <option value="Case / Gabinete">Case / Gabinete</option>
+            <option value="Periféricos">Periféricos</option>
+            <option value="UPS / Energía">UPS / Energía</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-mono text-[11px] uppercase text-cyber-cyan mb-1">Producto / Modelo</label>
+          <input type="text" id="editName" required
+            class="w-full px-3 py-2 text-sm bg-[#05050A] border border-slate-700 focus:border-cyber-yellow focus:outline-none text-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-mono text-[11px] uppercase text-cyber-cyan mb-1">Cantidad en Tienda</label>
+            <input type="number" id="editQty" min="0" step="1" required
+              class="w-full px-3 py-2 text-sm font-mono font-bold bg-[#05050A] border border-slate-700 focus:border-cyber-yellow focus:outline-none text-white tabular-nums" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase text-cyber-cyan mb-1">Costo Unitario ($ USD)</label>
+            <input type="number" id="editCost" min="0" step="0.01" required
+              class="w-full px-3 py-2 text-sm font-mono font-bold bg-[#05050A] border border-slate-700 focus:border-cyber-yellow focus:outline-none text-cyber-yellow tabular-nums" />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 font-mono text-xs text-slate-400 hover:text-white">
+            CANCELAR
+          </button>
+          <button type="submit"
+            class="cyber-btn px-5 py-2 bg-cyber-yellow hover:bg-[#ffe600] text-black font-cyber font-bold text-xs uppercase tracking-wider">
+            GUARDAR CAMBIOS
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CONFIRMACIÓN CYBERPUNK (SIN ALERT/CONFIRM NATIVO) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="cyber-clip bg-cyber-panel border border-cyber-magenta max-w-sm w-full p-6 shadow-[0_0_30px_rgba(255,0,60,0.25)] space-y-4">
+      <div class="flex items-center gap-3 text-cyber-magenta">
+        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+        <h3 id="confirmTitle" class="font-cyber text-sm font-bold uppercase tracking-wider">CONFIRMAR ACCIÓN</h3>
+      </div>
+      <p id="confirmMessage" class="font-mono text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 font-mono text-xs text-slate-400 hover:text-white">
+          CANCELAR
+        </button>
+        <button id="confirmActionBtn"
+          class="cyber-btn px-4 py-2 bg-cyber-magenta hover:bg-rose-600 text-white font-cyber font-bold text-xs uppercase tracking-wider">
+          EJECUTAR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN Y ESTADO EN LOCALSTORAGE (TECNISEVEN TIENDA)
+    // =========================================================================
+    const STORAGE_KEY = 'tecniseven_cyber_store_v1';
+
+    const CATEGORIES = [
+      'Tarjeta Gráfica', 'Procesador', 'Almacenamiento', 'Memoria RAM',
+      'Tarjeta Madre', 'Fuente de Poder', 'Refrigeración', 'Monitor',
+      'Case / Gabinete', 'Periféricos', 'UPS / Energía', 'Otros'
+    ];
+
+    const SAMPLE_STORE_ITEMS = [
+      { id: 't7_1', category: 'Tarjeta Gráfica', name: 'ASUS Dual RTX 5060 Ti 8GB GDDR7', qty: 3, cost: 405.00 },
+      { id: 't7_2', category: 'Procesador', name: 'AMD Ryzen 7 7800X3D AM5', qty: 2, cost: 360.00 },
+      { id: 't7_3', category: 'Almacenamiento', name: 'Kingston NV3 1TB M.2 NVMe PCIe 4.0', qty: 8, cost: 58.00 },
+      { id: 't7_4', category: 'Memoria RAM', name: 'Corsair Vengeance RGB 32GB DDR5 6000MHz', qty: 5, cost: 106.00 },
+      { id: 't7_5', category: 'Monitor', name: 'AOC 24G4 24" IPS 180Hz 1ms FHD', qty: 4, cost: 135.00 }
+    ];
+
+    let storeItems = [];
+    let parsedExcelPreview = [];
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    function initApp() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved !== null) {
+        try {
+          storeItems = JSON.parse(saved);
+        } catch (e) {
+          storeItems = [...SAMPLE_STORE_ITEMS];
+        }
+      } else {
+        storeItems = [...SAMPLE_STORE_ITEMS];
+        saveToStorage();
+      }
+
+      // Poblar filtro de categorías
+      const filterSelect = document.getElementById('filterCategory');
+      CATEGORIES.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        filterSelect.appendChild(opt);
+      });
+
+      refreshUI();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(storeItems));
+    }
+
+    function refreshUI() {
+      updateKPIs();
+      renderInventory();
+    }
+
+    // =========================================================================
+    // FORMATEO Y BADGES NEÓN
+    // =========================================================================
+    function formatUSD(num) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(num || 0);
+    }
+
+    function getCategoryBadge(category) {
+      const colorMap = {
+        'Tarjeta Gráfica': 'border-cyber-magenta/60 text-cyber-magenta bg-cyber-magenta/10',
+        'Procesador': 'border-cyber-cyan/60 text-cyber-cyan bg-cyber-cyan/10',
+        'Almacenamiento': 'border-cyber-green/60 text-cyber-green bg-cyber-green/10',
+        'Memoria RAM': 'border-cyber-yellow/60 text-cyber-yellow bg-cyber-yellow/10',
+        'Monitor': 'border-purple-400/60 text-purple-300 bg-purple-500/10',
+        'Tarjeta Madre': 'border-sky-400/60 text-sky-300 bg-sky-500/10',
+        'Fuente de Poder': 'border-amber-400/60 text-amber-300 bg-amber-500/10'
+      };
+      const cls = colorMap[category] || 'border-slate-600 text-slate-300 bg-slate-800/60';
+      return `<span class="inline-block font-mono text-[11px] font-semibold px-2.5 py-0.5 border ${cls}">${escapeHTML(category)}</span>`;
+    }
+
+    // =========================================================================
+    // CÁLCULO DE KPIS (VALOR EN MERCANCÍA)
+    // =========================================================================
+    function updateKPIs() {
+      let totalValue = 0;
+      let totalUnits = 0;
+
+      storeItems.forEach(item => {
+        const q = Number(item.qty) || 0;
+        const c = Number(item.cost) || 0;
+        totalUnits += q;
+        totalValue += q * c;
+      });
+
+      document.getElementById('kpiTotalValue').textContent = formatUSD(totalValue);
+      document.getElementById('kpiTotalUnits').textContent = totalUnits;
+      document.getElementById('kpiDistinctProducts').textContent = storeItems.length;
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE TABLA PRINCIPAL
+    // =========================================================================
+    function renderInventory() {
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const catFilter = document.getElementById('filterCategory').value;
+
+      const filtered = storeItems.filter(item => {
+        const matchText = !search ||
+          item.name.toLowerCase().includes(search) ||
+          item.category.toLowerCase().includes(search);
+        const matchCat = !catFilter || item.category === catFilter;
+        return matchText && matchCat;
+      });
+
+      const tbody = document.getElementById('inventoryTableBody');
+      const tfoot = document.getElementById('inventoryTableFoot');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        tfoot.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tfoot.classList.remove('hidden');
+
+      let viewUnits = 0;
+      let viewValue = 0;
+
+      tbody.innerHTML = filtered.map(item => {
+        const qty = Number(item.qty) || 0;
+        const cost = Number(item.cost) || 0;
+        const subtotal = qty * cost;
+
+        viewUnits += qty;
+        viewValue += subtotal;
+
+        return `
+          <tr class="hover:bg-cyber-cyan/[0.04] transition-colors group">
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              ${getCategoryBadge(item.category)}
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-base text-white tracking-wide">${escapeHTML(item.name)}</div>
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center bg-[#05050A] border border-cyber-cyan/40">
+                <button onclick="adjustQty('${item.id}', -1)" title="Restar 1"
+                  class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-cyber-magenta hover:bg-cyber-magenta/10 transition">
+                  <i class="fa-solid fa-minus text-[10px]"></i>
+                </button>
+                <input type="number" min="0" step="1" value="${qty}"
+                  onchange="setDirectQty('${item.id}', this.value)"
+                  class="w-12 text-center font-mono font-bold text-sm text-white bg-transparent focus:outline-none focus:text-cyber-yellow tabular-nums" />
+                <button onclick="adjustQty('${item.id}', 1)" title="Sumar 1"
+                  class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-cyber-green hover:bg-cyber-green/10 transition">
+                  <i class="fa-solid fa-plus text-[10px]"></i>
+                </button>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap font-mono text-sm text-slate-300 tabular-nums">
+              ${formatUSD(cost)}
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap font-mono font-bold text-base text-cyber-yellow tabular-nums">
+              ${formatUSD(subtotal)}
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="openEditModal('${item.id}')" title="Editar producto"
+                  class="p-2 text-slate-400 hover:text-cyber-cyan hover:bg-cyber-cyan/10 border border-transparent hover:border-cyber-cyan/40 transition">
+                  <i class="fa-solid fa-pen-to-square text-xs"></i>
+                </button>
+                <button onclick="confirmDelete('${item.id}')" title="Eliminar producto"
+                  class="p-2 text-slate-400 hover:text-cyber-magenta hover:bg-cyber-magenta/10 border border-transparent hover:border-cyber-magenta/40 transition">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('footCount').textContent = filtered.length;
+      document.getElementById('footUnits').textContent = viewUnits;
+      document.getElementById('footTotalValue').textContent = formatUSD(viewValue);
+    }
+
+    // =========================================================================
+    // ACCIONES DE REGISTRO Y EDICIÓN RÁPIDA
+    // =========================================================================
+    function handleQuickAdd(e) {
+      e.preventDefault();
+      const category = document.getElementById('inCategory').value;
+      const name = document.getElementById('inName').value.trim();
+      const qty = parseInt(document.getElementById('inQty').value, 10) || 0;
+      const cost = parseFloat(document.getElementById('inCost').value) || 0;
+
+      if (!name) return;
+
+      storeItems.unshift({
+        id: 't7_' + Date.now(),
+        category,
+        name,
+        qty: Math.max(0, qty),
+        cost: Math.max(0, cost)
+      });
+
+      saveToStorage();
+      refreshUI();
+
+      // Limpiar inputs de texto/números y enfocar producto
+      document.getElementById('inName').value = '';
+      document.getElementById('inQty').value = '1';
+      document.getElementById('inCost').value = '';
+      document.getElementById('inName').focus();
+
+      showToast(`AGREGADO: ${name} (${formatUSD(qty * cost)})`);
+    }
+
+    function adjustQty(id, delta) {
+      const item = storeItems.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, (Number(item.qty) || 0) + delta);
+      saveToStorage();
+      refreshUI();
+    }
+
+    function setDirectQty(id, rawVal) {
+      const item = storeItems.find(i => i.id === id);
+      if (!item) return;
+      const parsed = parseInt(rawVal, 10);
+      item.qty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      saveToStorage();
+      refreshUI();
+    }
+
+    function openEditModal(id) {
+      const item = storeItems.find(i => i.id === id);
+      if (!item) return;
+
+      document.getElementById('editId').value = item.id;
+      document.getElementById('editCategory').value = CATEGORIES.includes(item.category) ? item.category : 'Otros';
+      document.getElementById('editName').value = item.name;
+      document.getElementById('editQty').value = item.qty;
+      document.getElementById('editCost').value = item.cost;
+
+      const modal = document.getElementById('editModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEditProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const item = storeItems.find(i => i.id === id);
+      if (!item) return;
+
+      item.category = document.getElementById('editCategory').value;
+      item.name = document.getElementById('editName').value.trim();
+      item.qty = Math.max(0, parseInt(document.getElementById('editQty').value, 10) || 0);
+      item.cost = Math.max(0, parseFloat(document.getElementById('editCost').value) || 0);
+
+      saveToStorage();
+      refreshUI();
+      closeEditModal();
+      showToast(`REGISTRO ACTUALIZADO // ${item.name}`);
+    }
+
+    // =========================================================================
+    // PEGAR DESDE EXCEL CON VISTA PREVIA
+    // =========================================================================
+    function openPasteModal() {
+      document.getElementById('pasteTextarea').value = '';
+      document.getElementById('pastePreviewContainer').classList.add('hidden');
+      parsedExcelPreview = [];
+
+      const modal = document.getElementById('pasteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePasteModal() {
+      const modal = document.getElementById('pasteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function previewExcelPaste() {
+      const raw = document.getElementById('pasteTextarea').value.trim();
+      const container = document.getElementById('pastePreviewContainer');
+      const tbody = document.getElementById('pastePreviewBody');
+
+      if (!raw) {
+        container.classList.add('hidden');
+        parsedExcelPreview = [];
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/);
+      const results = [];
+      const parseMoney = (val) => parseFloat(String(val || '0').replace(/[$,\s]/g, '')) || 0;
+
+      lines.forEach(line => {
+        if (!line.trim()) return;
+        const cols = line.split('\t').map(c => c.trim());
+
+        if (cols.length >= 4) {
+          // Formato: Categoría | Producto | Cantidad | Costo
+          results.push({
+            category: cols[0] || 'Otros',
+            name: cols[1] || 'Producto sin nombre',
+            qty: Math.max(0, parseInt(cols[2], 10) || 0),
+            cost: Math.max(0, parseMoney(cols[3]))
+          });
+        } else if (cols.length === 3) {
+          // Formato: Producto | Cantidad | Costo
+          results.push({
+            category: 'Otros',
+            name: cols[0] || 'Producto sin nombre',
+            qty: Math.max(0, parseInt(cols[1], 10) || 0),
+            cost: Math.max(0, parseMoney(cols[2]))
+          });
+        }
+      });
+
+      parsedExcelPreview = results;
+
+      if (results.length === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+
+      let sumVal = 0;
+      tbody.innerHTML = results.map(r => {
+        const sub = r.qty * r.cost;
+        sumVal += sub;
+        return `
+          <tr>
+            <td class="py-1.5 px-3 text-cyber-cyan">${escapeHTML(r.category)}</td>
+            <td class="py-1.5 px-3 text-white">${escapeHTML(r.name)}</td>
+            <td class="py-1.5 px-3 text-center font-bold">${r.qty}</td>
+            <td class="py-1.5 px-3 text-right">${formatUSD(r.cost)}</td>
+            <td class="py-1.5 px-3 text-right text-cyber-yellow font-bold">${formatUSD(sub)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('pastePreviewCount').textContent = results.length;
+      document.getElementById('pastePreviewTotal').textContent = formatUSD(sumVal);
+      container.classList.remove('hidden');
+    }
+
+    function confirmExcelPaste() {
+      if (parsedExcelPreview.length === 0) {
+        showToast('NO SE DETECTARON FILAS VÁLIDAS DE EXCEL', 'warn');
+        return;
+      }
+
+      parsedExcelPreview.slice().reverse().forEach((item, idx) => {
+        storeItems.unshift({
+          id: 't7_imp_' + Date.now() + '_' + idx,
+          category: item.category,
+          name: item.name,
+          qty: item.qty,
+          cost: item.cost
+        });
+      });
+
+      saveToStorage();
+      refreshUI();
+      closePasteModal();
+      showToast(`IMPORTADOS ${parsedExcelPreview.length} PRODUCTOS A TIENDA`);
+    }
+
+    // =========================================================================
+    // EXPORTAR CSV Y VACIAR / ELIMINAR
+    // =========================================================================
+    function exportCSV() {
+      if (storeItems.length === 0) {
+        showToast('EL INVENTARIO ESTÁ VACÍO', 'warn');
+        return;
+      }
+
+      const headers = ['Categoria', 'Producto_Modelo', 'Cantidad', 'Costo_Unitario_USD', 'Valor_Mercancia_USD'];
+      const rows = storeItems.map(i => {
+        const q = Number(i.qty) || 0;
+        const c = Number(i.cost) || 0;
+        return [
+          `"${(i.category || '').replace(/"/g, '""')}"`,
+          `"${(i.name || '').replace(/"/g, '""')}"`,
+          q,
+          c.toFixed(2),
+          (q * c).toFixed(2)
+        ].join(',');
+      });
+
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TECNISEVEN_Inventario_Tienda_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('CSV EXPORTADO CORRECTAMENTE');
+    }
+
+    function confirmDelete(id) {
+      const item = storeItems.find(i => i.id === id);
+      if (!item) return;
+
+      openConfirmModal(
+        'ELIMINAR PRODUCTO',
+        `¿Eliminar "${item.name}" de la lista de mercancía en tienda?`,
+        () => {
+          storeItems = storeItems.filter(i => i.id !== id);
+          saveToStorage();
+          refreshUI();
+          showToast('PRODUCTO ELIMINADO');
+        }
+      );
+    }
+
+    function confirmClearAll() {
+      if (storeItems.length === 0) {
+        showToast('LA LISTA YA ESTÁ VACÍA', 'warn');
+        return;
+      }
+
+      openConfirmModal(
+        'VACIAR TODA LA LISTA',
+        'Se borrarán todos los productos registrados para empezar tu inventario desde $0.00. ¿Continuar?',
+        () => {
+          storeItems = [];
+          saveToStorage();
+          refreshUI();
+          showToast('INVENTARIO REINICIADO A $0.00');
+        }
+      );
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('confirmActionBtn').onclick = () => {
+        onConfirm();
+        closeConfirmModal();
+      };
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // HELPERS UI
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg, type = 'ok') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const box = toast.firstElementChild;
+
+      document.getElementById('toastMessage').textContent = msg;
+
+      if (type === 'warn') {
+        icon.className = 'fa-solid fa-triangle-exclamation text-cyber-yellow';
+        box.style.borderColor = '#FCEE09';
+      } else {
+        icon.className = 'fa-solid fa-terminal text-cyber-cyan';
+        box.style.borderColor = '#00F0FF';
+      }
+
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2800);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
