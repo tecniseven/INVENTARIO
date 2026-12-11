@@ -136,12 +136,12 @@
           <span>Guardar Archivo</span>
         </button>
 
-        <button type="button" onclick="triggerImportJSON()" title="Cargar archivo .json guardado previamente"
+        <button type="button" onclick="triggerImportJSON()" title="Cargar archivo .csv o .json guardado previamente"
           class="cyber-btn inline-flex items-center gap-2 px-3 py-2 text-xs font-mono font-semibold uppercase tracking-wider bg-cyber-panelLight hover:bg-cyber-cyan/20 text-white border border-slate-600 hover:border-cyber-cyan cursor-pointer">
           <i class="fa-solid fa-folder-open"></i>
           <span>Abrir Archivo</span>
         </button>
-        <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
+        <input type="file" id="jsonFileInput" accept=".json,.csv,application/json,text/csv" class="hidden" onchange="handleImportJSON(event)" />
 
         <button type="button" onclick="exportCSV()"
           class="cyber-btn inline-flex items-center gap-2 px-3 py-2 text-xs font-mono font-semibold uppercase tracking-wider bg-cyber-panelLight hover:bg-cyber-green/20 text-cyber-green border border-cyber-green/50 hover:border-cyber-green cursor-pointer">
@@ -1019,14 +1019,103 @@
       input.click();
     }
 
+    function parseCSVLine(line, delimiter = ',') {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseCSVContent(text) {
+      const cleanText = text.replace(/^\uFEFF/, '');
+      const lines = cleanText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) return [];
+
+      const delimiter = (lines[0].split(';').length > lines[0].split(',').length) ? ';' : ',';
+      const imported = [];
+
+      lines.forEach((line, idx) => {
+        const cols = parseCSVLine(line, delimiter);
+        if (cols.length < 3) return;
+
+        // Ignorar fila de encabezados si contiene palabras clave
+        const firstColLower = cols[0].toLowerCase();
+        const secondColLower = (cols[1] || '').toLowerCase();
+        if (idx === 0 && (firstColLower.includes('categor') || firstColLower.includes('producto') || secondColLower.includes('producto'))) {
+          return;
+        }
+
+        if (cols.length >= 4) {
+          const qty = parseInt(cols[2].replace(/[^0-9-]/g, ''), 10);
+          const cost = parseFloat(cols[3].replace(/[$,\s]/g, ''));
+          if (cols[1] || !isNaN(qty) || !isNaN(cost)) {
+            imported.push({
+              id: 't7_csv_' + Date.now() + '_' + idx,
+              category: cols[0] || 'Otros',
+              name: cols[1] || 'Producto sin nombre',
+              qty: isNaN(qty) || qty < 0 ? 0 : qty,
+              cost: isNaN(cost) || cost < 0 ? 0 : cost
+            });
+          }
+        } else if (cols.length === 3) {
+          const qty = parseInt(cols[1].replace(/[^0-9-]/g, ''), 10);
+          const cost = parseFloat(cols[2].replace(/[$,\s]/g, ''));
+          imported.push({
+            id: 't7_csv_' + Date.now() + '_' + idx,
+            category: 'Otros',
+            name: cols[0] || 'Producto sin nombre',
+            qty: isNaN(qty) || qty < 0 ? 0 : qty,
+            cost: isNaN(cost) || cost < 0 ? 0 : cost
+          });
+        }
+      });
+
+      return imported;
+    }
+
     function handleImportJSON(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
 
+      const isCSV = file.name.toLowerCase().endsWith('.csv') || file.type === 'text/csv';
       const reader = new FileReader();
+
       reader.onload = (e) => {
+        const content = e.target.result;
+
+        // 1. Intentar leer como CSV si termina en .csv o si falla JSON
+        if (isCSV) {
+          const csvItems = parseCSVContent(content);
+          if (csvItems.length === 0) {
+            showToast('NO SE ENCONTRARON PRODUCTOS VÁLIDOS EN EL CSV', 'warn');
+            return;
+          }
+          storeItems = csvItems;
+          saveToStorage();
+          refreshUI();
+          showToast(`✓ CARGADOS ${storeItems.length} PRODUCTOS DESDE ${file.name}`);
+          return;
+        }
+
         try {
-          const parsed = JSON.parse(e.target.result);
+          const parsed = JSON.parse(content);
           const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.productos) ? parsed.productos : null);
           if (!list) {
             showToast('FORMATO DE ARCHIVO NO VÁLIDO', 'warn');
@@ -1043,10 +1132,19 @@
           refreshUI();
           showToast(`✓ CARGADOS ${storeItems.length} PRODUCTOS DESDE ARCHIVO`);
         } catch (err) {
-          showToast('ERROR AL LEER EL ARCHIVO .JSON', 'warn');
+          // Respaldo automático: intentar parsear como CSV aunque no tenga extensión .csv
+          const csvFallback = parseCSVContent(content);
+          if (csvFallback.length > 0) {
+            storeItems = csvFallback;
+            saveToStorage();
+            refreshUI();
+            showToast(`✓ CARGADOS ${storeItems.length} PRODUCTOS DESDE ARCHIVO CSV`);
+          } else {
+            showToast('ERROR AL LEER EL ARCHIVO (.CSV / .JSON)', 'warn');
+          }
         }
       };
-      reader.readAsText(file);
+      reader.readAsText(file, 'UTF-8');
     }
 
     function exportCSV() {
